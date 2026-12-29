@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const storageKey = 'jarvis.workspace.v1';
-const page = {closed: false, agent: null, task: null, model: null};
+const page = {closed: false, agent: null, task: null, model: null, initialAgent: ''};
 const initial = () => workspace({version: 1, team: BASE.team, tasks: []});
 let state = initial(), lastSaved = null, protectedSave = false, timer;
 function warning(text) {
@@ -52,7 +52,9 @@ function jsonFile(name, data) {
   download(name + '.json', new Blob([JSON.stringify(data, null, 2) + '\n'], {type:'application/json'}));
 }
 function showError(dialog, text = '') {
-  dialog.querySelector('.error').textContent = text;
+  const error = dialog.querySelector('.error');
+  error.textContent = text;
+  if (text && dialog.open) error.scrollIntoView({block:'nearest'});
 }
 function elem(tag, style, text) {
   const el = document.createElement(tag);
@@ -104,7 +106,7 @@ function suggestion() {
   const choice = member($('assignee').value);
   const result = route(text, state.team);
   $('reason').hidden = !text;
-  $('reason').textContent = choice ? 'Assigned directly to ' + choice.name + ' · ' + choice.role :
+  $('reason').textContent = choice ? 'Selected ' + choice.name + ' · ' + choice.role :
     result.member.name + ' · ' + result.reason;
 }
 function render() {
@@ -121,6 +123,13 @@ function render() {
   }
   $('add').disabled = state.team.length >= 32;
   queue();
+}
+function focusTask(id) {
+  const items = state.tasks.filter(t => t.done === page.closed);
+  const i = items.findIndex(t => t.id === id);
+  const target = $('queue').querySelectorAll('.task-body')[i] || $(page.closed ? 'done' : 'open');
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'nearest'});
 }
 function queue() {
   const closed = state.tasks.filter(t => t.done).length;
@@ -139,6 +148,7 @@ function queue() {
     check.append(icon('check'));
     check.onclick = () => {
       save({...state, tasks: state.tasks.map(item => item.id === t.id ? {...item,done:!item.done} : item)});
+      focusTask(t.id);
       toast(t.done ? 'Moved to Open' : 'Moved to Done');
     };
     const body = elem('button','task-body');
@@ -177,9 +187,12 @@ $('compose').onsubmit = e => {
   $('assignee').value = '';
   save({...state, tasks:[task,...state.tasks]});
   toast('Assigned to ' + member(owner).name);
-  $('queue').querySelector('.task-body').focus({preventScroll:true});
+  focusTask(id);
 };
 $('add').onclick = () => editAgent(null);
+function agentValues() {
+  return JSON.stringify(['agentName','agentId','role','brief','terms'].map(id => $(id).value));
+}
 function editAgent(a) {
   page.agent = a;
   const lead = a?.id === 'main';
@@ -194,8 +207,12 @@ function editAgent(a) {
   $('leadHint').hidden = !lead;
   $('remove').hidden = !a || lead || state.team.length === 2;
   showError($('editAgent'));
+  page.initialAgent = agentValues();
   $('editAgent').showModal();
-  $('agentName').focus();
+  $('editAgent').scrollTop = 0;
+  // Focus a field when the user is creating. Reviewing an existing role
+  // should leave the touch keyboard closed until a field is selected.
+  if (!a || !matchMedia('(pointer:coarse)').matches) $('agentName').focus();
 }
 $('agentName').oninput = () => {
   if (!page.agent && !$('agentId').dataset.manuallyEdited) {
@@ -212,6 +229,7 @@ $('agentForm').onsubmit = e => {
   try {
     save({...state, team});
     $('editAgent').close();
+    document.querySelector('[data-agent="'+a.id+'"]').focus();
     toast('Saved ' + a.name);
   } catch (err) {showError($('editAgent'),err.message);}
 };
@@ -220,6 +238,7 @@ $('remove').onclick = () => {
   if (!a || a.id === 'main' || !confirm('Remove ' + a.name + '? Their tasks will move to ' + state.team[0].name + '.')) return;
   save({...state,team:state.team.filter(b => b.id !== a.id),tasks:state.tasks.map(t => t.owner === a.id ? {...t,owner:'main'} : t)});
   $('editAgent').close();
+  $('add').focus();
 };
 function activeTask() {
   return {id:page.task.id,owner:$('owner').value,request:$('request').value.trim(),notes:$('notes').value.trim(),done:$('completed').checked};
@@ -237,6 +256,7 @@ async function editTask(t) {
   $('modelInfo').textContent = noModel;
   showError($('taskEditor'));
   $('taskEditor').showModal();
+  $('taskEditor').scrollTop = 0;
   try {
     const status = await globalThis.LanguageModel?.availability();
     if (page.task !== t || !['available','downloadable','downloading'].includes(status)) return;
@@ -315,27 +335,52 @@ $('taskForm').onsubmit = e => {
   page.closed = t.done;
   save({...state,tasks:state.tasks.map(item => item.id === t.id ? t : item)});
   $('taskEditor').close();
+  focusTask(t.id);
   toast('Task saved');
 };
 $('delete').onclick = () => {
   if (!confirm('Delete this task and its notes?')) return;
   save({...state,tasks:state.tasks.filter(t => t.id !== page.task.id)});
   $('taskEditor').close();
+  $(page.closed ? 'done' : 'open').focus();
 };
-function discardTask() {
-  return JSON.stringify(activeTask()) === JSON.stringify(page.task) || confirm('Discard unsaved changes?');
+function changed(dialog) {
+  if (dialog === $('editAgent')) return page.initialAgent !== agentValues();
+  if (dialog === $('taskEditor')) return page.model || JSON.stringify(activeTask()) !== JSON.stringify(page.task);
+  return false;
 }
-$('taskEditor').oncancel = e => { if (!discardTask()) e.preventDefault(); };
+function canClose(dialog) {
+  return !changed(dialog) || confirm('Discard unsaved changes?');
+}
+for (const dialog of [$('taskEditor'),$('editAgent')]) {
+  dialog.oncancel = e => { if (!canClose(dialog)) e.preventDefault(); };
+}
+window.addEventListener('beforeunload',event => {
+  const dialog = document.querySelector('dialog[open]');
+  if (changed(dialog) || $('task').value.trim()) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
+// Leave plain Enter available for paragraphs, form fields and native controls.
+document.addEventListener('keydown',event => {
+  if (event.key !== 'Enter' || (!event.ctrlKey && !event.metaKey) || event.isComposing || event.repeat) return;
+  const form = event.target.closest('form');
+  if (!form || !['compose','agentForm','taskForm'].includes(form.id)) return;
+  event.preventDefault();
+  if (!page.model) form.requestSubmit();
+});
 for (const close of document.querySelectorAll('.dismiss')) {
   close.onclick = () => {
     const dialog = close.closest('dialog');
-    if (dialog !== $('taskEditor') || discardTask()) dialog.close();
+    if (canClose(dialog)) dialog.close();
   };
 }
 $('export').onclick = () => {
   $('exportInfo').textContent = state.team.length + ' agents · One configuration file and a separate workspace for each agent.';
   showError($('package'));
   $('package').showModal();
+  $('package').scrollTop = 0;
 };
 $('teamFile').onclick = () => jsonFile('team', state.team);
 $('exportForm').onsubmit = e => {
@@ -351,6 +396,7 @@ $('settings').onclick = () => {
   $('summary').textContent = state.team.length + ' agents · ' + state.tasks.length + ' tasks';
   showError($('data'));
   $('data').showModal();
+  $('data').scrollTop = 0;
 };
 $('backup').onclick = () => jsonFile('jarvis-workspace',state);
 $('import').onclick = () => $('file').click();

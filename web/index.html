@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src data:; connect-src 'none'; style-src 'sha256-$style_hash'; script-src 'sha256-$script_hash'">
 <meta name="referrer" content="no-referrer">
 <title>Jarvis · Personal agent team</title>
@@ -29,7 +29,7 @@
   <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#134439" rx="12"/><path d="M8 13L20 19L32 13M20 19V33M10 16V26L17 30M30 16V26L23 30M11 11L20 7L29 11" stroke="#d5ee95" stroke-width="3" fill="none"/></svg>Jarvis<span>Personal agent team</span></div>
   <div class="tools">
     <button id="settings" class="bare" title="Workspace settings" aria-label="Workspace settings"><svg><use href="#i-gear"/></svg><span>Workspace</span></button>
-    <button id="export" class="outline"><svg><use href="#i-export"/></svg>Export<span> OpenClaw</span></button>
+    <button id="export" class="outline" aria-label="Export to OpenClaw"><svg><use href="#i-export"/></svg>Export<span> OpenClaw</span></button>
   </div>
 </div></header>
 <noscript>Turn on JavaScript to manage your team in this browser.</noscript>
@@ -38,10 +38,10 @@
   <section class="desk">
     <div class="eyebrow" id="persistence"><svg><use href="#i-lock"/></svg><span>Saved in this browser</span></div>
     <h1>Assign a task</h1>
-    <p class="subtitle">Describe what you need. Let the team match it by keyword or pick an agent.</p>
+    <p class="subtitle">Write a request. Jarvis suggests an agent by keyword. Choose a different one anytime.</p>
     <form id="compose" class="card">
-      <textarea id="task" aria-label="Task and source material" placeholder="Write a request or paste your notes…" rows="5" maxlength="20000" required spellcheck="false" autocomplete="off"></textarea>
-      <div id="reason" hidden></div>
+      <textarea id="task" aria-label="Task and source material" aria-describedby="reason" aria-keyshortcuts="Control+Enter Meta+Enter" placeholder="Write a request or paste your notes…" rows="5" maxlength="20000" required spellcheck="false" autocomplete="off"></textarea>
+      <div id="reason" aria-live="polite" hidden></div>
       <div class="actions">
         <div class="chooser"><svg><use href="#i-route"/></svg><select id="assignee" aria-label="Assign to"></select><svg><use href="#i-down"/></svg></div>
         <button class="primary" type="submit" id="assign">Assign task <svg><use href="#i-next"/></svg></button>
@@ -57,18 +57,18 @@
     <p class="hint">Select an agent to edit its role, instructions or keywords.</p>
   </aside>
 </main>
-<footer class="wrap"><span>Assigning adds work to the queue. Open a task to copy its brief or draft with on-device AI on supported browsers.</span><a href="https://github.com/manan0308/jarvis-agent-team" target="_blank" rel="noopener noreferrer">View source ↗</a></footer>
+<footer class="wrap"><span>Assigning adds work to the queue. Open a task to copy its brief or draft with on-device AI on supported browsers.</span><a data-standalone-nav href="https://github.com/manan0308/jarvis-agent-team" target="_blank" rel="noopener noreferrer">View source ↗</a></footer>
 <dialog id="editAgent" aria-labelledby="agentTitle">
   <form id="agentForm">
     <div class="row"><h2 id="agentTitle">Add agent</h2><button type="button" class="dismiss" aria-label="Close editor"><svg><use href="#i-close"/></svg></button></div>
-    <label>Name<input id="agentName" autocomplete="off" required maxlength="48"></label>
-    <label>Role<input id="role" autocomplete="off" required maxlength="72"></label>
+    <label>Name<input id="agentName" autocomplete="off" enterkeyhint="next" required maxlength="48"></label>
+    <label>Role<input id="role" autocomplete="off" enterkeyhint="next" required maxlength="72"></label>
     <label>Instructions<textarea id="brief" rows="5" required maxlength="4000" spellcheck="false"></textarea></label>
-    <label id="phrases">Routing keywords<input id="terms" maxlength="4096" autocomplete="off"><small>Add words or phrases separated by commas. The name also counts.</small></label>
+    <label id="phrases">Routing keywords<input id="terms" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="4222" autocomplete="off"><small>Add words or phrases separated by commas. The name also counts.</small></label>
     <p id="leadHint" class="help" hidden>The lead receives requests when no specialist matches or there is a tie.</p>
-    <label>Workspace ID<input id="agentId" required maxlength="40" pattern="[a-z][a-z0-9_\-]{0,39}" autocomplete="off"><small>Use a unique lowercase ID. It stays fixed after creation.</small></label>
+    <label>Workspace ID<input id="agentId" autocapitalize="none" autocorrect="off" spellcheck="false" required maxlength="40" pattern="[a-z][a-z0-9_\-]{0,39}" autocomplete="off"><small>Use a unique lowercase ID. It stays fixed after creation.</small></label>
     <p class="error" role="alert"></p>
-    <div class="actions"><button type="button" id="remove" class="danger">Remove agent</button><button class="primary" type="submit" id="saveAgent">Save agent</button></div>
+    <div class="actions"><button type="button" id="remove" class="danger">Remove agent</button><button class="primary" type="submit" id="saveAgent" aria-keyshortcuts="Control+Enter Meta+Enter">Save agent</button></div>
   </form>
 </dialog>
 <dialog id="taskEditor" aria-labelledby="taskTitle">
@@ -81,14 +81,14 @@
     <label>Draft or notes<textarea id="notes" rows="5" maxlength="30000" spellcheck="false" placeholder="Keep your work here…"></textarea></label>
     <div class="row"><label class="check"><input type="checkbox" id="completed"> Mark as done</label><button type="button" id="saveText" class="bare"><svg><use href="#i-export"/></svg>Save text</button></div>
     <p class="error" role="alert"></p>
-    <div class="actions"><button type="button" id="delete" class="danger">Delete task</button><button type="submit" id="saveTask" class="primary">Save changes</button></div>
+    <div class="actions"><button type="button" id="delete" class="danger">Delete task</button><button type="submit" id="saveTask" aria-keyshortcuts="Control+Enter Meta+Enter" class="primary">Save changes</button></div>
   </form>
 </dialog>
 <dialog id="package" aria-labelledby="exportTitle">
   <form id="exportForm">
     <div class="row"><h2 id="exportTitle">Export to OpenClaw</h2><button type="button" class="dismiss" aria-label="Close export"><svg><use href="#i-close"/></svg></button></div>
     <p id="exportInfo"></p>
-    <label>New folder on your Mac or Linux machine<input id="folder" type="text" required value="~/jarvis-team" maxlength="350" autocomplete="off" spellcheck="false"></label>
+    <label>New folder on your Mac or Linux machine<input id="folder" autocapitalize="none" autocorrect="off" type="text" required value="~/jarvis-team" maxlength="350" autocomplete="off" spellcheck="false"></label>
     <p class="help">Extract the ZIP into this exact folder. Keep it separate from existing installations. The archive includes instructions for validating the configuration with OpenClaw 2026.4.2.</p>
     <div class="notice">The ZIP excludes your tasks and notes. Review the instructions and configure your model separately before using OpenClaw.</div>
     <p class="error" role="alert"></p>

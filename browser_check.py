@@ -30,7 +30,9 @@ def compare_package(path, root, tasks):
 
 def check(browser, width, url, root):
     root.mkdir(parents=True)
-    page = browser.new_page(viewport={'width':width,'height':860},accept_downloads=True)
+    mobile = width <= 768
+    page = browser.new_page(viewport={'width':width,'height':860},accept_downloads=True,
+                            is_mobile=mobile, has_touch=mobile)
     page.set_default_timeout(7000)
     errors = []
     page.on('pageerror',lambda err:errors.append(str(err)))
@@ -43,20 +45,31 @@ def check(browser, width, url, root):
     assert q('.member').count() == 7
     assert q('.task-body').count() == 0
     layout()
+    if mobile:
+        for control in ['settings','export','assignee','assign','open','done','add']:
+            box=q('#'+control).bounding_box()
+            assert min(box['width'],box['height']) >= 44, (control,box)
     page.context.set_offline(True)
     q('#task').fill('Summarise this podcast transcript')
     assert 'Archivist' in q('#reason').inner_text()
     q('#task').fill('retail podcast')
     assert 'Jarvis' in q('#reason').inner_text()
     q('#assignee').select_option('maharaj')
-    q('#assign').click()
+    q('#task').press('Control+Enter')
     assert 'Maharaj' in q('#queue').inner_text()
     q('.task-body').click()
     layout()
     q('#owner').select_option('market')
+    if mobile:
+        page.set_viewport_size({'width':width,'height':390})
+        q('#notes').focus()
+        layout()
+        box=q('#saveTask').bounding_box()
+        assert box['y'] >= 0 and box['y']+box['height'] <= 390
+        page.set_viewport_size({'width':width,'height':860})
     q('#notes').fill('private notebook')
     q('#completed').check()
-    q('#saveTask').click()
+    q('#notes').press('Control+Enter')
     assert 'Mr. Market' in q('#queue').inner_text()
     assert q('#done').get_attribute('aria-pressed') == 'true'
     q('.toggle').click()
@@ -75,7 +88,7 @@ def check(browser, width, url, root):
     q('#saveAgent').click()
     assert q('#editAgent .error').is_visible()
     q('#agentId').fill('cartographer')
-    q('#saveAgent').click()
+    q('#agentId').press('Control+Enter')
     assert q('.member').count() == 8
     q('[data-agent=cartographer]').click()
     q('#agentName').fill('Maps <b>Agent</b>')
@@ -130,6 +143,6 @@ if __name__ == '__main__':
         temp = Path(folder).resolve()
         url = sys.argv[1] if len(sys.argv) > 1 else team.build(temp/'site').as_uri()
         browser = p.chromium.launch()
-        for size in [1280, 390, 320, 834]:
+        for size in [1280, 390, 320, 768, 834]:
             check(browser, size, url, temp/str(size))
         browser.close()
