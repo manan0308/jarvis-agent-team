@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>Who gets the task? · Jarvis &amp; team</title>
+<style>
+:root { --ink:#222d32; --mute:#536265; --paper:#f8f8f3; --line:#d5d9d3; --green:#25584b; --mint:#ddf0e5; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { margin:auto; max-width:1080px; padding:30px 34px; }
+header,.line,button.person,.lead { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+header { padding-bottom:18px; border-bottom:1px solid var(--ink); font-weight:700; }
+.kicker,.small { font:600 11px/1.5 ui-monospace,monospace; letter-spacing:.09em; text-transform:uppercase; }
+.kicker { color:var(--green); }
+.kicker::before { content:""; display:inline-block; width:8px; height:8px; border-radius:100%; background:#43806c; margin-right:7px; }
+h1,h2,p { margin:0; }
+h1 { font:400 clamp(38px,6vw,64px)/1.05 Georgia,serif; letter-spacing:-.045em; margin:34px 0 12px; }
+p { color:var(--mute); }
+.intro { max-width:680px; }
+.workspace { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr); gap:54px; margin:35px 0 28px; align-items:start; }
+.small { display:block; color:var(--mute); }
+textarea,button { font:inherit; color:inherit; }
+button { cursor:pointer; border:none; background:none; }
+textarea { padding:16px; border:1px solid #9ba69f; border-radius:8px; width:100%; display:block; margin:9px 0 12px; resize:vertical; min-height:100px; font-size:18px; background:white; }
+:focus-visible { outline:3px solid #9b652e; outline-offset:3px; }
+.line { flex-wrap:wrap; }
+.primary { color:white; padding:10px 20px; font-weight:650; background:var(--green); border-radius:7px; }
+.primary:hover { background:#163e34; }
+.helper { color:var(--mute); font-size:13px; }
+.output { margin-top:26px; border-radius:12px; padding:22px; background:#e7f0e8; border:1px solid #ceded1; }
+.lead { justify-content:flex-start; margin:10px 0 13px; }
+h2 { font-size:25px; font-weight:650; letter-spacing:-.04em; }
+.output p { color:#2b433d; font-size:15px; }
+.avatar { display:grid; place-items:center; flex:0 0 39px; height:39px; border-radius:50%; font:600 14px ui-monospace,monospace; letter-spacing:-.04em; color:#293a38; }
+.lead .avatar { flex-basis:49px; height:49px; font-size:18px; }
+#reason { font:13px/1.6 ui-monospace,monospace; color:#36564c; margin-top:16px; padding-top:12px; border-top:1px solid #b5cebe; }
+#samples { display:grid; gap:4px; margin-top:9px; }
+button.person { border-radius:7px; padding:10px; border:1px solid transparent; width:100%; text-align:left; }
+button.person:hover { background:#ebeee7; }
+button.person[aria-pressed=true] { background:white; border-color:#9eb7ae; }
+button.person strong { display:block; font-size:15px; line-height:1.3; }
+button.person small { color:var(--mute); display:block; }
+button.person .text { flex:1; }
+.arrow { color:var(--green); font-size:18px; }
+footer { color:var(--mute); border-top:1px solid var(--line); padding:18px 0; font-size:14px; }
+@media(max-width:850px) { main { padding:22px; } .workspace { gap:22px; grid-template-columns:minmax(0,1fr) 290px; } }
+@media(max-width:700px) {
+  main { padding:18px; }
+  .workspace { grid-template-columns:1fr; gap:24px; margin:24px 0; }
+  #samples { grid-template-columns:1fr 1fr; }
+  button.person { padding:8px; gap:8px; }
+  button.person small { font-size:12px; }
+  button.person .avatar { flex-basis:30px; height:30px; font-size:12px; }
+  .arrow { display:none; }
+  h1 { margin-top:24px; }
+  .output { padding:16px; margin-top:16px; }
+  .helper { font-size:12px; }
+  .primary { padding:10px 14px; }
+}
+@media(max-width:370px) { #samples { grid-template-columns:1fr; } .kicker { font-size:10px; } header { font-size:14px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>Jarvis &amp; team <span class="kicker">Local demo</span></header>
+  <h1>Who gets the task?</h1>
+  <p class="intro">Try a sample or write a short request. A few keyword rules show how Jarvis could hand it to one of six specialists. Everything stays in this tab.</p>
+  <noscript>Enable JavaScript to try the routing rules.</noscript>
+  <div class="workspace">
+    <div>
+      <form id="form">
+        <label for="task" class="small">Your request</label>
+        <textarea id="task" rows="3" maxlength="500" placeholder="Try a fictional task…" autocomplete="off" spellcheck="false" required></textarea>
+        <div class="line">
+          <button class="primary" type="submit">Route task →</button>
+          <span class="helper">Use fictional details only.</span>
+        </div>
+      </form>
+      <section class="output" id="result" aria-live="polite">
+        <span class="small" id="decision"></span>
+        <div class="lead"><span class="avatar" id="avatar" aria-hidden="true"></span>
+        <div><h2 id="name"></h2><p id="role"></p></div></div>
+        <p id="brief"></p>
+        <p id="reason"></p>
+      </section>
+    </div>
+    <aside>
+      <span class="small">Try a sample for each teammate</span>
+      <div id="samples"></div>
+    </aside>
+  </div>
+  <footer>This starter illustrates one team’s roles. The demo counts distinct matching phrases. A tie or an unfamiliar task stays with Jarvis. No model runs, no messages leave the page and no orders are placed.</footer>
+</main>
+<script>
+const team = __TEAM__;
+const colors = ['#ffdcb1','#e2ddfa','#dbe7fa','#fae0df','#ffe9b8','#cce9df','#dfdfd3'];
+const el = id => document.getElementById(id);
+const norm = value => ' ' + value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim() + ' ';
+function route(text) {
+  const words = norm(text);
+  const matches = {};
+  for (const agent of team.slice(1)) {
+    const terms = [...agent.terms, agent.name].filter(term => words.includes(norm(term)));
+    if (terms.length) matches[agent.id] = terms;
+  }
+  const best = Math.max(0, ...Object.values(matches).map(terms=>terms.length));
+  const leaders = Object.keys(matches).filter(key=>matches[key].length === best);
+  return {agent:leaders.length===1 ? leaders[0]:team[0].id, matches};
+}
+function badge(node, agent) {
+  node.style.backgroundColor = colors[team.indexOf(agent)];
+  node.textContent = agent.name.split(' ').map(word=>word[0]).join('');
+}
+function run() {
+  const text = el('task').value;
+  const result = route(text);
+  const agent = team.find(a=>a.id===result.agent);
+  const lead = agent===team[0];
+  el('result').hidden = false;
+  el('decision').textContent = lead ? 'Keep with the team lead' : 'Jarvis would choose';
+  badge(el('avatar'),agent);
+  for (const field of ['name','role','brief']) el(field).textContent=agent[field];
+  const details = Object.entries(result.matches).map(([id,terms]) =>
+    team.find(a=>a.id===id).name+' · '+terms.join(', '));
+  el('reason').textContent = details.length ? (lead?'Tie · ':'')+details.join(' / ') : 'No specialist keywords matched.';
+  team.forEach(a=>el(a.id).setAttribute('aria-pressed',String(text===a.example)));
+}
+function sample(agent) {
+  el('task').value=agent.example;
+  run();
+}
+for (const agent of team) {
+  const btn = document.createElement('button');
+  btn.type='button';
+  btn.id=agent.id;
+  btn.className='person';
+  const icon=document.createElement('span');
+  icon.setAttribute('aria-hidden','true');
+  icon.className='avatar';
+  badge(icon,agent);
+  const copy=document.createElement('span');
+  copy.className='text';
+  const person=document.createElement('strong');
+  person.textContent=agent.name;
+  const role=document.createElement('small');
+  role.textContent=agent.role;
+  copy.append(person,role);
+  const arrow=document.createElement('span');
+  arrow.className='arrow';
+  arrow.setAttribute('aria-hidden','true');
+  arrow.textContent='↗';
+  btn.append(icon,copy,arrow);
+  btn.addEventListener('click',()=>{
+    sample(agent);
+    if (window.innerWidth<=700) el('form').scrollIntoView({block:'start'});
+  });
+  el('samples').append(btn);
+}
+el('form').addEventListener('submit',event=>{ event.preventDefault(); run(); });
+el('task').addEventListener('input',()=>{
+  el('result').hidden=true;
+  team.forEach(a=>el(a.id).setAttribute('aria-pressed','false'));
+});
+sample(team[1]);
+</script>
+</body>
+</html>
