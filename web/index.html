@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; img-src data:; connect-src 'none'; style-src 'sha256-$style_hash'; script-src 'sha256-$script_hash'">
+<meta name="referrer" content="no-referrer">
+<title>Jarvis · Personal agent team</title>
+<meta name="description" content="Create a personal agent team, assign tasks by keyword, draft on your device and export your team to OpenClaw.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23134439' rx='12'/%3E%3Cpath d='M8 13L20 19L32 13M20 19V33M10 16V26L17 30M30 16V26L23 30M11 11L20 7L29 11' stroke='%23d5ee95' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>$css</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l1-5L16 4q2-2 4 0t0 4L9 19z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24"><path d="M4 14v5q0 1 1 1h14q1 0 1-1v-5m-8-11v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-2-2-2H5q-2 0-2 2v9q0 2 2 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V8a5 5 0 0 1 10 0v2m-5 5v2"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><path d="M5 5h11a4 4 0 1 1 0 8H8a3 3 0 0 0 0 6h12m-3-3 3 3-3 3"/><circle cx="5" cy="5" r="2" fill="currentColor"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-draft" viewBox="0 0 24 24"><path d="M12 5q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8zM19 1v6m-3-3h6"/></symbol>
+</svg>
+<header><div class="wrap top">
+  <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#134439" rx="12"/><path d="M8 13L20 19L32 13M20 19V33M10 16V26L17 30M30 16V26L23 30M11 11L20 7L29 11" stroke="#d5ee95" stroke-width="3" fill="none"/></svg>Jarvis<span>Personal agent team</span></div>
+  <div class="tools">
+    <button id="settings" class="bare" title="Workspace settings" aria-label="Workspace settings"><svg><use href="#i-gear"/></svg><span>Workspace</span></button>
+    <button id="export" class="outline"><svg><use href="#i-export"/></svg>Export<span> OpenClaw</span></button>
+  </div>
+</div></header>
+<noscript>Turn on JavaScript to manage your team in this browser.</noscript>
+<div id="warning" hidden role="alert" class="wrap"></div>
+<main class="wrap grid">
+  <section class="desk">
+    <div class="eyebrow" id="persistence"><svg><use href="#i-lock"/></svg><span>Saved in this browser</span></div>
+    <h1>Assign a task</h1>
+    <p class="subtitle">Describe what you need. Let the team match it by keyword or pick an agent.</p>
+    <form id="compose" class="card">
+      <textarea id="task" aria-label="Task and source material" placeholder="Write a request or paste your notes…" rows="5" maxlength="20000" required spellcheck="false" autocomplete="off"></textarea>
+      <div id="reason" hidden></div>
+      <div class="actions">
+        <div class="chooser"><svg><use href="#i-route"/></svg><select id="assignee" aria-label="Assign to"></select><svg><use href="#i-down"/></svg></div>
+        <button class="primary" type="submit" id="assign">Assign task <svg><use href="#i-next"/></svg></button>
+      </div>
+    </form>
+    <div class="queue-head"><h2>Task queue</h2><div class="filters" role="group" aria-label="Task view"><button id="open" aria-pressed="true">Open</button><button id="done" aria-pressed="false">Done</button></div></div>
+    <div id="queue"></div>
+    <a class="skip" href="#roster">Manage your team ↓</a>
+  </section>
+  <aside class="card" id="roster">
+    <div class="row heading"><h2>Your team</h2><button id="add"><svg><use href="#i-add"/></svg>Add agent</button></div>
+    <div id="members"></div>
+    <p class="hint">Select an agent to edit its role, instructions or keywords.</p>
+  </aside>
+</main>
+<footer class="wrap"><span>Assigning adds work to the queue. Open a task to copy its brief or draft with on-device AI on supported browsers.</span><a href="https://github.com/manan0308/jarvis-agent-team" target="_blank" rel="noopener noreferrer">View source ↗</a></footer>
+<dialog id="editAgent" aria-labelledby="agentTitle">
+  <form id="agentForm">
+    <div class="row"><h2 id="agentTitle">Add agent</h2><button type="button" class="dismiss" aria-label="Close editor"><svg><use href="#i-close"/></svg></button></div>
+    <label>Name<input id="agentName" autocomplete="off" required maxlength="48"></label>
+    <label>Role<input id="role" autocomplete="off" required maxlength="72"></label>
+    <label>Instructions<textarea id="brief" rows="5" required maxlength="4000" spellcheck="false"></textarea></label>
+    <label id="phrases">Routing keywords<input id="terms" maxlength="4096" autocomplete="off"><small>Add words or phrases separated by commas. The name also counts.</small></label>
+    <p id="leadHint" class="help" hidden>The lead receives requests when no specialist matches or there is a tie.</p>
+    <label>Workspace ID<input id="agentId" required maxlength="40" pattern="[a-z][a-z0-9_\-]{0,39}" autocomplete="off"><small>Use a unique lowercase ID. It stays fixed after creation.</small></label>
+    <p class="error" role="alert"></p>
+    <div class="actions"><button type="button" id="remove" class="danger">Remove agent</button><button class="primary" type="submit" id="saveAgent">Save agent</button></div>
+  </form>
+</dialog>
+<dialog id="taskEditor" aria-labelledby="taskTitle">
+  <form id="taskForm">
+    <div class="row"><h2 id="taskTitle">Task details</h2><button type="button" class="dismiss" aria-label="Close task"><svg><use href="#i-close"/></svg></button></div>
+    <label>Assigned to<select id="owner"></select></label>
+    <label>Request<textarea id="request" rows="4" required maxlength="20000" spellcheck="false"></textarea></label>
+    <div class="row" id="briefTools"><button id="copy" class="outline" type="button"><svg><use href="#i-copy"/></svg>Copy brief</button><button id="draft" class="plain" type="button" hidden><svg><use href="#i-draft"/></svg>Draft on device</button></div>
+    <p id="modelInfo" class="help" role="status"></p>
+    <label>Draft or notes<textarea id="notes" rows="5" maxlength="30000" spellcheck="false" placeholder="Keep your work here…"></textarea></label>
+    <div class="row"><label class="check"><input type="checkbox" id="completed"> Mark as done</label><button type="button" id="saveText" class="bare"><svg><use href="#i-export"/></svg>Save text</button></div>
+    <p class="error" role="alert"></p>
+    <div class="actions"><button type="button" id="delete" class="danger">Delete task</button><button type="submit" id="saveTask" class="primary">Save changes</button></div>
+  </form>
+</dialog>
+<dialog id="package" aria-labelledby="exportTitle">
+  <form id="exportForm">
+    <div class="row"><h2 id="exportTitle">Export to OpenClaw</h2><button type="button" class="dismiss" aria-label="Close export"><svg><use href="#i-close"/></svg></button></div>
+    <p id="exportInfo"></p>
+    <label>New folder on your Mac or Linux machine<input id="folder" type="text" required value="~/jarvis-team" maxlength="350" autocomplete="off" spellcheck="false"></label>
+    <p class="help">Extract the ZIP into this exact folder. Keep it separate from existing installations. The archive includes instructions for validating the configuration with OpenClaw 2026.4.2.</p>
+    <div class="notice">The ZIP excludes your tasks and notes. Review the instructions and configure your model separately before using OpenClaw.</div>
+    <p class="error" role="alert"></p>
+    <div class="actions"><button type="button" id="teamFile" class="bare">Team JSON</button><button class="primary" type="submit"><svg><use href="#i-export"/></svg>Download ZIP</button></div>
+  </form>
+</dialog>
+<dialog id="data" aria-labelledby="dataTitle">
+  <div class="row"><h2 id="dataTitle">Workspace</h2><button class="dismiss" aria-label="Close settings"><svg><use href="#i-close"/></svg></button></div>
+  <p id="summary"></p>
+  <p class="help">This app keeps unencrypted data in this browser, on the same site as the other tools. Avoid storing secrets. Clearing site data removes saved work.</p>
+  <div class="stack">
+    <button id="backup" class="outline"><svg><use href="#i-export"/></svg>Download workspace JSON</button>
+    <button id="import" class="outline">Import workspace or team</button><input type="file" accept=".json,application/json" id="file" hidden>
+  </div>
+  <p class="help">Workspace files include your tasks and notes. Team files contain only the agents and routing rules. Import files from sources you trust.</p>
+  <p class="error" role="alert"></p>
+  <div class="actions"><button id="erase" class="danger">Clear workspace</button><button class="primary dismiss">Done</button></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script data-cfasync="false">$script</script>
+</body>
+</html>
