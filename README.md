@@ -1,8 +1,23 @@
 # Jarvis · Personal agent team
 
-**[Open Jarvis](https://www.mananagarwal.in/ai-tinkering/jarvis/)** · [All apps](https://www.mananagarwal.in/apps/)
+[Run locally](#run-locally) · [Connect to OpenClaw](#connect-to-openclaw) · [More projects](https://www.mananagarwal.in/ai-tinkering/)
 
-Turn a request and its source material into an assigned task, a reusable prompt and a record of the result. The hosted app runs in your browser. You can start without signing in, installing OpenClaw or supplying an API key.
+Turn a request and its source material into an assigned task, a reusable prompt and a record of the result. The browser workspace runs locally without an account, an OpenClaw installation or an API key.
+
+## Run locally
+
+Clone the repository and use Python 3.9 or newer. The builder and command line use the standard library.
+
+```sh
+git clone https://github.com/manan0308/jarvis-agent-team.git
+cd jarvis-agent-team
+python3 team.py build
+python3 -m http.server 8090 --bind 127.0.0.1 --directory dist
+```
+
+Open [the local workspace](http://127.0.0.1:8090/). If you have a workspace backup, select **Workspace → Import workspace or team**. Stop the server with Ctrl+C. To return to your queue, rerun the last command and use the same browser profile, address and port.
+
+The generated `dist/index.html` can also open offline. Browser storage for local files varies, so keep a backup. To self-host, publish just that file. Rebuild after editing `web/` or [team.json](team.json) so the content security policy hashes match the generated script and stylesheet.
 
 ## Your first task
 
@@ -41,20 +56,7 @@ Your browser keeps saved tasks and team settings unencrypted under `jarvis.works
 
 The app makes no requests to model servers. Moving a copied brief into another service shares that material with the service. Review imported instructions before using them with a model.
 
-## Run locally
-
-Clone the repository and use Python 3.9 or newer. The builder and command line use the standard library.
-
-```sh
-git clone https://github.com/manan0308/jarvis-agent-team.git
-cd jarvis-agent-team
-python3 team.py build
-python3 -m http.server 8090 --bind 127.0.0.1 --directory dist
-```
-
-Open [the local workspace](http://127.0.0.1:8090/). The generated `dist/index.html` can also open offline. Browser storage for local files varies, so keep a backup. To self-host, publish just that file. Rebuild after editing `web/` or [team.json](team.json) so the content security policy hashes match the generated script and stylesheet.
-
-### Route a request or use a custom roster
+## Route a request or use a custom roster
 
 ```sh
 python3 team.py route "Summarise this podcast transcript"
